@@ -1,0 +1,7 @@
+{% extends "accounts/base.html" %}
+{% block title %}Akses terbatas{% endblock %}
+{% block content %}<section class="card narrow">
+  <h1>Akses terbatas</h1>
+  <p>Akun Anda tidak memiliki izin untuk tindakan ini.</p>
+  <a href="{% url 'accounts:home' %}">Kembali ke akun saya</a>
+</section>{% endblock %}

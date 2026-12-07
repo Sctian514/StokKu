@@ -1,0 +1,47 @@
+{% load static %}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Akun{% endblock %} · StokKu</title>
+  <link rel="stylesheet" href="{% static 'accounts.css' %}">
+  <script src="{% static 'theme.js' %}"></script>
+  <script defer src="{% static 'vendor/alpine/alpine.min.js' %}"></script>
+  {% block assets %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-shell" x-data="{ expanded: window.innerWidth >= 900 }" :class="{ 'nav-open': expanded }" @keydown.escape.window="if(window.innerWidth < 900) expanded=false" @keydown.ctrl.k.window.prevent="$refs.search.focus()" @keydown.meta.k.window.prevent="$refs.search.focus()">
+  <aside class="sidebar" id="board-nav" aria-label="Navigasi utama">
+    {% include "accounts/brand.html" %}
+    <button class="close-nav icon-button" aria-label="Tutup menu" @click="expanded=false"><i class="ic close"></i></button>
+    <nav class="nav-links">
+      {% if user.role == "ADMIN" %}<a href="{% url 'reports:dashboard' %}"><i class="ic overview"></i>Dashboard</a>{% endif %}
+      <a {% if request.resolver_match.namespace == "inventory" %}hx-boost="true" hx-history="false"{% endif %} href="{% url 'inventory:list' 'products' %}"><i class="ic box"></i>Inventaris</a>
+      <a {% if request.resolver_match.namespace == "inventory" %}hx-boost="true" hx-history="false"{% endif %} href="{% url 'inventory:low' %}"><i class="ic warning"></i>Stok menipis</a>
+      <a {% if request.resolver_match.namespace == "inventory" %}hx-boost="true" hx-history="false"{% endif %} href="{% url 'inventory:movement' %}"><i class="ic transfer"></i>Catat transaksi</a>
+      {% if user.role == "ADMIN" %}
+      <a {% if request.resolver_match.namespace == "inventory" %}hx-boost="true" hx-history="false"{% endif %} href="{% url 'inventory:history' %}"><i class="ic history"></i>Riwayat stok</a>
+      <a {% if request.resolver_match.namespace == "inventory" %}hx-boost="true" hx-history="false"{% endif %} href="{% url 'inventory:opnames' %}"><i class="ic checklist"></i>Stock opname</a>
+      <hr>
+      <a {% if request.resolver_match.namespace == "inventory" %}hx-boost="true" hx-history="false"{% endif %} href="{% url 'inventory:list' 'categories' %}"><i class="ic categories"></i>Kategori</a>
+      <a {% if request.resolver_match.namespace == "inventory" %}hx-boost="true" hx-history="false"{% endif %} href="{% url 'inventory:list' 'suppliers' %}"><i class="ic truck"></i>Pemasok</a>
+      <a href="{% url 'accounts:list' %}"><i class="ic people"></i>Pengguna</a>
+      {% endif %}
+    </nav>
+    <div class="profile"><span class="avatar">{{ user.username|slice:":1"|upper }}</span><div><b>{{ user.get_full_name|default:user.username }}</b><small>{{ user.get_role_display }}</small></div>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="icon-button" aria-label="Keluar" title="Keluar"><i class="ic exit"></i></button></form></div>
+  </aside>
+  <button type="button" class="scrim" aria-label="Tutup navigasi" @click="expanded=false"></button>
+  <div class="app-main"><header class="topbar">
+    <button type="button" class="icon-button" aria-label="Menu" aria-controls="board-nav" :aria-expanded="expanded" @click="expanded=!expanded"><i class="ic menu"></i></button>
+    <form role="search" class="quick-search" method="get" action="{% url 'inventory:list' 'products' %}"><i class="ic search"></i><input x-ref="search" name="q" type="search" aria-label="Cari produk atau SKU" placeholder="Cari produk atau SKU…"><kbd>Ctrl K</kbd></form>
+    <button type="button" class="icon-button" onclick="toggleStokkuTheme()" aria-label="Ganti tema terang atau gelap" title="Ganti tema"><i class="ic theme"></i></button>
+  </header>
+{% endif %}
+<main class="{% if user.is_authenticated %}page{% else %}guest{% endif %}">
+  {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% if user.is_authenticated %}</div></div>{% endif %}
+</body></html>

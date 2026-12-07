@@ -1,0 +1,19 @@
+{% extends "accounts/base.html" %}{% load static %}
+{% block title %}Dashboard{% endblock %}{% block assets %}<link rel="stylesheet" href="{% static 'dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="board">
+<div class="heading-row"><div><p class="date"><i class="ic calendar"></i>{{ today|date:"l, j F Y" }}</p><h1>Dashboard stok</h1></div><a class="action" href="{% url 'inventory:movement' %}"><i class="ic plus"></i>Catat transaksi</a></div>
+<div class="metrics">
+<section class="tile worth"><div class="worth-copy"><h2>Nilai stok aktif</h2><strong><small>Rp</small> {{ stock_value|floatformat:"-2g" }}</strong><span>Berdasarkan harga beli</span></div>{% include "accounts/crates.html" %}</section>
+<a class="tile metric" href="{% url 'inventory:list' 'products' %}"><span class="metric-ico"><i class="ic box"></i></span><h2>Produk aktif</h2><strong>{{ product_count }}</strong><span class="corner">↗</span></a>
+<a class="tile metric warm" href="{% url 'inventory:low' %}"><span class="metric-ico"><i class="ic warning"></i></span><h2>Stok menipis</h2><strong>{{ low_count }}</strong><span class="corner">↗</span></a></div>
+<div class="analysis-grid">
+<section class="tile chart"><h2>Pergerakan stok</h2><p class="muted">{{ start|date:"j M" }} – {{ today|date:"j M Y" }} · 30 hari</p>
+<div class="chart-total"><strong>{{ transactions }}</strong> transaksi</div>
+{% if transactions %}<div class="plot"><div class="ticks"><span>{{ peak }}</span><span>0</span></div><div class="bars" aria-label="Jumlah transaksi per hari">
+{% for p in series %}<a class="bar" href="{% url 'inventory:history' %}?start={{ p.day|date:'Y-m-d' }}&amp;end={{ p.day|date:'Y-m-d' }}" title="{{ p.day|date:'j M' }} · {{ p.incoming }} masuk, {{ p.outgoing }} keluar, {{ p.adjustment }} penyesuaian" aria-label="{{ p.day|date:'j M' }}, {{ p.total }} transaksi"><i style="height:{% widthratio p.incoming peak 100 %}%"></i><i style="height:{% widthratio p.outgoing peak 100 %}%"></i><i style="height:{% widthratio p.adjustment peak 100 %}%"></i></a>{% endfor %}</div></div>
+<div class="axis"><span>{{ start|date:"j M" }}</span><span>{{ today|date:"j M" }}</span></div>{% else %}<p class="empty-chart">Belum ada transaksi dalam 30 hari ini.</p>{% endif %}
+<div class="legend"><span>Masuk</span><span>Keluar</span><span>Penyesuaian</span></div></section>
+<section class="tile ranking"><h2>Produk paling aktif</h2><p class="muted">5 teratas · jumlah transaksi</p><ol class="leaders">{% for row in leaders %}<li><a href="{% url 'inventory:product' row.product_id %}"><span class="rank-no">{{ forloop.counter|stringformat:"02d" }}</span><span>{{ row.product__name }}<small>{{ row.product__sku }}</small></span></a><b>{{ row.transactions }}</b></li>{% empty %}<li>Belum ada produk dengan transaksi.</li>{% endfor %}</ol></section></div>
+<section class="downloads"><h2>Laporan Excel</h2><div><a href="{% url 'reports:stock' %}"><span class="file-ico"><i class="ic file"></i></span>Stok produk aktif <small>.xlsx</small><i class="ic download"></i></a><a href="{% url 'reports:movements' %}"><span class="file-ico"><i class="ic file"></i></span>Riwayat pergerakan <small>.xlsx</small><i class="ic download"></i></a></div></section>
+</div>{% endblock %}

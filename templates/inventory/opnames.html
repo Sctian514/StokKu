@@ -1,0 +1,4 @@
+{% extends "inventory/base.html" %}{% block panel %}
+<h1>Stock opname</h1><form class="fields" method="post">{% csrf_token %}{{ form.as_div }}<button>Buat opname</button></form>
+<ul>{% for row in page %}<li><a href="{% url 'inventory:opname' row.pk %}">{{ row.code }}</a> · {{ row.get_status_display }}</li>{% empty %}<li>Belum ada opname.</li>{% endfor %}</ul>
+{% include "inventory/pages.html" %}{% endblock %}

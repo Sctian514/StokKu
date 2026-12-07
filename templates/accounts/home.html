@@ -1,0 +1,11 @@
+{% extends "accounts/base.html" %}
+{% block title %}Akun saya{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <p class="badge">{{ user.get_role_display }}</p>
+  <h1>{{ user.get_full_name|default:user.username }}</h1>
+  <p>Anda masuk sebagai <strong>{{ user.username }}</strong>.</p>
+  <a class="action" href="{% url 'inventory:list' 'products' %}">Lihat produk</a>
+  {% if user.role == "ADMIN" %}<a class="action" href="{% url 'accounts:list' %}">Kelola pengguna</a>{% endif %}
+</section>
+{% endblock %}

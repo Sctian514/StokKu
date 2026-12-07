@@ -1,0 +1,19 @@
+{% extends "inventory/base.html" %}
+{% block panel %}
+<div class="row"><h1>{{ title }}</h1>
+{% if user.role == "ADMIN" and not low %}<a class="action" href="{% url 'inventory:new' kind %}">Tambah {{ title|lower }}</a>{% endif %}
+</div>
+<form class="filters" method="get" action="{{ request.path }}" hx-get="{{ request.path }}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true" hx-trigger="submit, input changed delay:350ms from:input[name='q'], change from:select" hx-sync="this:replace">
+<label>Cari <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% if kind == 'products' %}Nama atau SKU{% else %}Nama atau keterangan{% endif %}"></label>
+{% if user.role == "ADMIN" and not low %}
+<label>Status <select name="status"><option value="active">Aktif</option><option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Diarsipkan</option><option value="all" {% if request.GET.status == 'all' %}selected{% endif %}>Semua</option></select></label>{% endif %}
+{% if kind == "products" %}
+<label>Kategori <select name="category"><option value="">Semua kategori</option>{% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+<label>Pemasok <select name="supplier"><option value="">Semua pemasok</option>{% for s in suppliers %}<option value="{{ s.pk }}" {% if request.GET.supplier == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>
+{% endif %}
+<label>Urutan <select name="sort"><option value="name">Nama A–Z</option><option value="-name" {% if request.GET.sort == '-name' %}selected{% endif %}>Nama Z–A</option>
+{% if kind == "products" %}<option value="stock" {% if request.GET.sort == 'stock' %}selected{% endif %}>Stok terendah</option><option value="-stock" {% if request.GET.sort == '-stock' %}selected{% endif %}>Stok tertinggi</option><option value="sku" {% if request.GET.sort == 'sku' %}selected{% endif %}>SKU</option>{% endif %}</select></label>
+<button>Terapkan</button>
+</form>
+{% include "inventory/results.html" %}
+{% endblock %}

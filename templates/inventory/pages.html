@@ -1,0 +1,5 @@
+{% if page.has_other_pages %}<nav aria-label="Paginasi">
+{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}" {% if partial %}hx-get="{% querystring page=page.previous_page_number %}"{% endif %}>Sebelumnya</a>{% endif %}
+<span>Halaman {{ page.number }} dari {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}" {% if partial %}hx-get="{% querystring page=page.next_page_number %}"{% endif %}>Berikutnya</a>{% endif %}
+</nav>{% endif %}

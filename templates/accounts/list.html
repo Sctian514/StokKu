@@ -1,0 +1,19 @@
+{% extends "accounts/base.html" %}
+{% block title %}Pengguna{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row"><h1>Pengguna</h1><a class="action" href="{% url 'accounts:create' %}">Tambah pengguna</a></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Nama pengguna</th><th>Peran</th><th>Status</th></tr></thead>
+    <tbody>{% for account in accounts %}
+      <tr><td><a href="{% url 'accounts:edit' account.pk %}">{{ account.username }}</a></td>
+      <td>{{ account.get_role_display }}</td><td>{{ account.is_active|yesno:"Aktif,Nonaktif" }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% if is_paginated %}<nav aria-label="Halaman pengguna">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Sebelumnya</a>{% endif %}
+    <span>{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Berikutnya</a>{% endif %}
+  </nav>{% endif %}
+</section>
+{% endblock %}

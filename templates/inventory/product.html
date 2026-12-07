@@ -1,0 +1,9 @@
+{% extends "inventory/base.html" %}{% block panel %}
+<small>{{ product.sku }}</small><h1>{{ product.name }}</h1>
+{% if product.image %}<img class="product-photo" src="{{ product.image.url }}" alt="{{ product.name }}">{% endif %}
+{% include "inventory/badge.html" %}{% if not product.is_active %} · Diarsipkan{% endif %}
+<dl><dt>Stok tersedia</dt><dd>{{ product.stock }} {{ product.unit }}</dd><dt>Batas stok menipis</dt><dd>{{ product.min_stock }}</dd>
+<dt>Kategori</dt><dd>{{ product.category }}</dd><dt>Pemasok</dt><dd>{{ product.supplier|default:"—" }}</dd>
+<dt>Harga beli</dt><dd>Rp {{ product.cost_price }}</dd><dt>Harga jual</dt><dd>Rp {{ product.sell_price }}</dd></dl>
+{% if product.is_active %}<a class="action" href="{% url 'inventory:movement' %}?product={{ product.pk }}">Catat transaksi</a>{% endif %}
+{% endblock %}

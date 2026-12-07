@@ -1,0 +1,4 @@
+{% extends "inventory/base.html" %}{% block panel %}
+<h1>{{ title }}</h1>
+<form class="fields" method="post" enctype="multipart/form-data" hx-encoding="multipart/form-data">{% csrf_token %}{{ form.as_div }}<button>Simpan</button></form>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+{% block title %}{{ title|default:"Inventaris" }}{% endblock %}
+{% block assets %}
+<meta name="htmx-config" content='{"defaultSettleDelay":0,"historyRestoreAsHxRequest":false}'>
+<link rel="stylesheet" href="{% static 'inventory.css' %}">
+<script defer src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+{% endblock %}
+{% block content %}<section class="workspace card" hx-boost="true" hx-push-url="true" hx-history="false">{% block panel %}{% endblock %}</section>{% endblock %}

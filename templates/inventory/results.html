@@ -1,0 +1,19 @@
+<div id="results" aria-live="polite">
+<div class="result-head"><p class="count">{{ page.paginator.count }} hasil</p>
+{% if kind == "products" and user.role == "ADMIN" %}
+<a class="export-link" hx-boost="false" href="{% url 'reports:stock' %}{% if low %}{% querystring low=1 page=None %}{% else %}{% querystring low=None page=None %}{% endif %}">Unduh stok (.xlsx)</a>
+{% endif %}</div>
+{% if page.object_list %}
+<div class="scroll"><table>
+<thead><tr><th>Nama</th>{% if kind == "products" %}<th>Kategori</th><th>Stok</th>{% elif kind == "categories" %}<th>Deskripsi</th>{% else %}<th>Kontak</th><th>Alamat</th>{% endif %}<th>Status</th>{% if user.role == "ADMIN" %}<th>Tindakan</th>{% endif %}</tr></thead>
+<tbody>{% for row in page %}
+<tr><td>{% if kind == "products" %}<a href="{% url 'inventory:product' row.pk %}">{{ row.name }}</a><small>{{ row.sku }}</small>{% else %}{{ row.name }}{% endif %}</td>
+{% if kind == "products" %}<td>{{ row.category }}</td><td>{{ row.stock }} {{ row.unit }}</td>
+{% elif kind == "categories" %}<td>{{ row.description|default:"—" }}</td>
+{% else %}<td>{{ row.phone|default:"—" }}<small>{{ row.email }}</small></td><td>{{ row.address|default:"—" }}</td>{% endif %}
+<td>{% if not row.is_active %}Diarsipkan{% elif kind == "products" %}{% include "inventory/badge.html" with product=row %}{% else %}Aktif{% endif %}</td>
+{% if user.role == "ADMIN" %}<td class="actions"><a href="{% url 'inventory:edit' kind row.pk %}">Edit</a> {% if row.is_active %}<a href="{% url 'inventory:archive' kind row.pk %}">Arsipkan</a>{% endif %}</td>{% endif %}</tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p>Belum ada data yang cocok.</p>{% endif %}
+<div hx-target="#results" hx-swap="outerHTML" hx-push-url="true">{% include "inventory/pages.html" with partial=True %}</div>
+</div>

@@ -1,0 +1,4 @@
+{% extends "inventory/base.html" %}{% block panel %}
+<h1>Arsipkan {{ row.name }}?</h1><p>Data ini dapat diaktifkan kembali melalui filter Diarsipkan.</p>
+<form method="post">{% csrf_token %}<button>Arsipkan</button> <a href="{% url 'inventory:list' kind %}">Batal</a></form>
+{% endblock %}

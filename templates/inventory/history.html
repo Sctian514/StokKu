@@ -1,0 +1,8 @@
+{% extends "inventory/base.html" %}{% block panel %}
+<h1>Riwayat stok</h1>
+<form class="filters" method="get">{{ form.as_div }}<button>Terapkan</button></form>
+{% if not form.errors %}<a hx-boost="false" href="{% url 'reports:movements' %}{% querystring page=None %}">Unduh riwayat (.xlsx)</a>{% endif %}
+<div class="scroll"><table><thead><tr><th>Waktu</th><th>Produk</th><th>Jenis</th><th>Jumlah</th><th>Saldo</th><th>Referensi</th><th>Pencatat</th></tr></thead><tbody>
+{% for m in page %}<tr><td>{{ m.created_at|date:"d/m/Y H:i" }}</td><td>{{ m.product }}</td><td>{{ m.get_movement_type_display }}</td><td>{{ m.quantity }}</td><td>{{ m.stock_before }} → {{ m.stock_after }}</td><td>{{ m.reference|default:"—" }}<small>{{ m.note }}</small></td><td>{{ m.created_by }}</td></tr>{% empty %}<tr><td colspan="7">Belum ada transaksi yang cocok.</td></tr>{% endfor %}
+</tbody></table></div>{% include "inventory/pages.html" %}
+{% endblock %}

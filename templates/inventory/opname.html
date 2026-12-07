@@ -1,0 +1,7 @@
+{% extends "inventory/base.html" %}{% block panel %}
+<h1>Hasil opname</h1><p>{{ opname.code }} · {{ opname.get_status_display }}</p><p>{{ opname.note }}</p>
+{% if opname.status == 'DRAFT' %}<form class="fields" method="post">{% csrf_token %}{{ form.as_div }}<button>Simpan hitungan</button></form>{% endif %}
+<div class="scroll"><table><thead><tr><th>Produk</th><th>Sistem</th><th>Fisik</th><th>Selisih</th></tr></thead><tbody>
+{% for item in items %}<tr><td>{{ item.product }}</td><td>{{ item.system_stock }}</td><td>{{ item.counted_stock }}</td><td>{{ item.difference }}</td></tr>{% empty %}<tr><td colspan="4">Belum ada produk yang dihitung.</td></tr>{% endfor %}</tbody></table></div>
+{% if opname.status == 'DRAFT' %}<form action="{% url 'inventory:finalize' opname.pk %}" method="post">{% csrf_token %}<button>Finalisasi opname</button></form>{% endif %}
+{% endblock %}
